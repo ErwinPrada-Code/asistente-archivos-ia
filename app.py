@@ -28,5 +28,7 @@ if archivo:
         st.session_state.historial.append(main.agregar_informacion_historial_usuario(pregunta))
         texto_respuesta = main.llamar_groq(st.session_state.historial)
         st.session_state.historial.append(main.agregar_informacion_historial_assistant(texto_respuesta))
-        with st.chat_message("assistant"):
-            st.write(texto_respuesta)
+    
+    for clave in st.session_state.historial[1:]:
+         with st.chat_message(clave["role"]):
+            st.write(clave["content"])
