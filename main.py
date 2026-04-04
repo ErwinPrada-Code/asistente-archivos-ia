@@ -5,10 +5,6 @@ import tkinter as tk
 from tkinter import filedialog
 import os
 
-# Iniciar tkinter
-root = tk.Tk()
-root.withdraw()
-
 # Carga la api key
 def cargar_api_key():
      load_dotenv()
@@ -16,7 +12,10 @@ def cargar_api_key():
 
 # Usuario escoge documento
 def buscar_documento():
-     return filedialog.askopenfilename()
+     # Iniciar tkinter
+    root = tk.Tk()
+    root.withdraw()
+    return filedialog.askopenfilename()
 
 # Verifica que el usuario halla escogido un documento
 def verificar_hay_documento(documento):
