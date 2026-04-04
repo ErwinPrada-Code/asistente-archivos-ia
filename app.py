@@ -45,9 +45,9 @@ def guardar_historial_txt(historial, name):
     string_historial = "FUENTES:\n -> " + name + "\n\n--Historial de la conversación--\n***********************************************\n"
     for clave in historial[1:]:
         if clave["role"] == "user":
-            string_historial += "Usuario: " + clave["content"] + "\n\n"
+            string_historial += "👤 Usuario: " + clave["content"] + "\n\n"
         else:
-            string_historial += "IA: " + clave["content"] + "\n\n"
+            string_historial += "🤖 IA: " + clave["content"] + "\n\n"
     return string_historial
 
 # Boton de descargar historial

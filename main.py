@@ -66,7 +66,7 @@ def llamar_groq(historial):
     respuesta = cliente.chat.completions.create(
         model="llama-3.1-8b-instant",
         max_tokens=1024,
-        messages=historial
+        messages=historial[:1] + historial[-6:]
     )
     return respuesta.choices[0].message.content
 
