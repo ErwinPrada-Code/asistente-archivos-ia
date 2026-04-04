@@ -9,65 +9,91 @@ import os
 root = tk.Tk()
 root.withdraw()
 
-# Carga las variables del archivo .env
-load_dotenv()
+# Carga la api key
+def cargar_api_key():
+     load_dotenv()
+     return os.getenv("GROQ_API_KEY")
 
-# Lee la API Key del archivo .env
-api_key = os.getenv("GROQ_API_KEY")
+# Usuario escoge documento
+def buscar_documento():
+     return filedialog.askopenfilename()
 
-# Leer el documento
-informacion_documento = ""
-nombre_documento = filedialog.askopenfilename()
+# Verifica que el usuario halla escogido un documento
+def verificar_hay_documento(documento):
+     while not documento:
+          documento = buscar_documento()
+     return documento
+     
+# Verifica si el documento es .pdf o .txt
+def verificar_tipo_de_documento(nombre_documento):
+    informacion_documento = ""
+    if nombre_documento.endswith(".pdf"):
+        with pdfplumber.open(nombre_documento) as pdf:
+            for pagina in pdf.pages[:3]:
+                informacion_documento += pagina.extract_text()
+    else:
+        with open(nombre_documento, "r", encoding="utf-8") as archivo:
+                informacion_documento = archivo.read()
+    return informacion_documento
 
-# Verificar documento
-while not nombre_documento:
-    nombre_documento = filedialog.askopenfilename()
+# Retorna información del documento en string
+def informacion_documento_en_string():
+     documento = buscar_documento()
+     documento = verificar_hay_documento(documento)
+     return verificar_tipo_de_documento(documento)
 
-if nombre_documento.endswith(".pdf"):
-    with pdfplumber.open(nombre_documento) as pdf:
-        for pagina in pdf.pages[:3]:
-            informacion_documento += pagina.extract_text()
-else:
-    with open(nombre_documento, "r", encoding="utf-8") as archivo:
-            informacion_documento = archivo.read()
+# Conectar con groq
+def conectar_groq(api_key):
+    return groq.Groq(api_key=api_key)          
 
-# Conectar con Gemini
-cliente = groq.Groq(api_key=api_key)          
+# Agregar informacion en el historial user
+def agregar_informacion_historial_usuario(pregunta):
+    return {"role": "user", "content": pregunta}
 
-historial = [
-    {
-        "role": "user",
-        "content": "Aquí está el documento:\n\n" + informacion_documento
-    }
-]
+# Agregar información en el historial assistant
+def agregar_informacion_historial_assistant(respuesta):
+    return {"role": "assistant", "content": respuesta}
 
-while True:
-    pregunta = input("Escribe tu pregunta (o 'salir' para terminar):\n")
-    if pregunta.lower() == "salir":
-        break
+# Preguntar a usuario
+def pregunta_usuario():
+     return input("Escribe tu pregunta (o 'salir' para terminar):\n")
 
-    # Agregar pregunta al historial
-    historial.append({
-        "role": "user",
-        "content": pregunta
-    })
+# Vericar si el usuario quiere salir
 
-    # Llamar a Groq con todo el historial
+# Llamar a Groq
+def llamar_groq(historial):
+    api_key = cargar_api_key()
+    cliente = conectar_groq(api_key)
     respuesta = cliente.chat.completions.create(
         model="llama-3.1-8b-instant",
         max_tokens=1024,
         messages=historial
     )
+    return respuesta.choices[0].message.content
 
-    # Extraer texto de la respuesta
-    texto_respuesta = respuesta.choices[0].message.content
+def main_principal():
+    historial = []
+    informacion_documento = informacion_documento_en_string()
+    historial.append(agregar_informacion_historial_usuario(informacion_documento))
+    while True:
+        pregunta = pregunta_usuario()
+        if pregunta.lower() == "salir":
+            break
 
-    # Agregar respuesta al historial
-    historial.append({
-        "role": "assistant",
-        "content": texto_respuesta
-    })
+        # Agregar pregunta al historial
+        historial.append(agregar_informacion_historial_usuario(pregunta))
 
-    print(texto_respuesta)
+        # Respuesta de groq
+        texto_respuesta = llamar_groq(historial)
 
-print("\n\nPrograma terminado")
+        # Agregar respuesta al historial
+        historial.append(agregar_informacion_historial_assistant(texto_respuesta))
+
+        print(texto_respuesta)
+    
+    return "\n\nPrograma terminado"
+
+
+if __name__ == "__main__":
+    main_principal()
+

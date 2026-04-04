@@ -84,11 +84,12 @@ Debes solicitarlas con mínimo 30 días de anticipación...
 
 ```
 asistente-archivos-ia/
-│
-├── main.py              # Código principal del programa
-├── requirements.txt     # Librerías necesarias para correr el proyecto
 ├── .env                 # API Key (no se sube a GitHub)
-└── README.md            # Documentación del proyecto
+├── .gitignore
+├── main.py              # Código principal del programa
+├── README.md            # Documentación del proyecto
+└── requirements.txt     # Librerías necesarias para correr el proyecto
+          
 ```
 
 ---
